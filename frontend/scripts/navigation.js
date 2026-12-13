@@ -65,27 +65,34 @@ function showStatistics() {
   }
   if (currentUser.tipo_usuario !== 'estudante') return;
 
-  const nome = currentUser.nome;
   saveCurrentQuestionState();
   hideViews();
   statisticsView.classList.remove('hidden');
   voltarHomeBtn.classList.remove('hidden');
-  nomeEstatisticas.textContent = `Tentativas de ${nome}`;
-  carregarEstatisticas(nome);
+  carregarEstatisticas('/usuarios/me/estatisticas');
   scrollToPageStart();
 }
 
-async function carregarEstatisticas(nome) {
+function showStudentStatistics(studentId) {
+  if (!isProfessor()) return;
+
+  saveCurrentQuestionState();
+  hideViews();
+  statisticsView.classList.remove('hidden');
+  voltarHomeBtn.classList.remove('hidden');
+  carregarEstatisticas(
+    `/usuarios/alunos/${encodeURIComponent(studentId)}/estatisticas`
+  );
+  scrollToPageStart();
+}
+
+async function carregarEstatisticas(path) {
   listaEstatisticas.innerHTML = '<p>Carregando estatísticas...</p>';
 
   try {
-    const resposta = await fetch(
-      `${apiUrl}/tentativas?nome=${encodeURIComponent(nome)}`
-    );
-
-    if (!resposta.ok) throw new Error('Não foi possível consultar as tentativas.');
-
-    const tentativas = await resposta.json();
+    const statistics = await window.AppApi.request(path);
+    const { nome, tentativas } = statistics;
+    nomeEstatisticas.textContent = `Tentativas de ${nome}`;
     const questionById = Object.fromEntries(
       questions.map((question) => [question.id_questao, question])
     );
@@ -103,11 +110,20 @@ async function carregarEstatisticas(nome) {
         item.className = 'estatistica-item';
         const title = document.createElement('span');
         title.textContent = question ? question.titulo : tentativa.id_questao;
-        const count = document.createElement('strong');
-        count.textContent = `${tentativa.n_tentativas} ${
+        const metrics = document.createElement('div');
+        metrics.className = 'estatistica-metricas';
+        const correctCount = document.createElement('strong');
+        correctCount.className = 'estatistica-acertos';
+        const totalCorrect = tentativa.n_acertos || 0;
+        correctCount.textContent = `${totalCorrect} ${
+          totalCorrect === 1 ? 'acerto' : 'acertos'
+        }`;
+        const attemptCount = document.createElement('strong');
+        attemptCount.textContent = `${tentativa.n_tentativas} ${
           tentativa.n_tentativas === 1 ? 'tentativa' : 'tentativas'
         }`;
-        item.append(title, count);
+        metrics.append(correctCount, attemptCount);
+        item.append(title, metrics);
         return item;
       })
       .forEach((item) => listaEstatisticas.append(item));

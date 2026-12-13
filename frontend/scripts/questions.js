@@ -117,6 +117,11 @@ async function carregarAlunos() {
       const actions = document.createElement('div');
       actions.className = 'question-management-actions';
 
+      const statisticsButton = createIconActionButton(
+        `Ver estatísticas de ${student.nome}`,
+        'img/info.png',
+        () => showStudentStatistics(student.id_aluno)
+      );
       const editButton = createIconActionButton(
         `Editar ${student.nome}`,
         'img/editar.png',
@@ -127,7 +132,7 @@ async function carregarAlunos() {
         'img/excluir.png',
         () => excluirAluno(student.id_aluno, student.nome)
       );
-      actions.append(editButton, deleteButton);
+      actions.append(statisticsButton, editButton, deleteButton);
       item.append(name, email, actions);
       listaAlunos.append(item);
     });

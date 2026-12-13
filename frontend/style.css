@@ -301,7 +301,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 0.85rem 7rem 0.85rem 1rem;
+  padding: 0.85rem 10rem 0.85rem 1rem;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -455,6 +455,18 @@ textarea {
 .estatistica-item strong {
   color: var(--accent);
   white-space: nowrap;
+}
+
+.estatistica-metricas {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  min-width: max-content;
+}
+
+.estatistica-item .estatistica-acertos {
+  color: #16803c;
 }
 
 .question-detalhe {
@@ -737,5 +749,15 @@ textarea {
 
   #blockly-edit-author {
     height: 420px;
+  }
+
+  .estatistica-item {
+    flex-wrap: wrap;
+  }
+
+  .estatistica-metricas {
+    flex: 1 1 100%;
+    min-width: 0;
+    justify-content: space-between;
   }
 }

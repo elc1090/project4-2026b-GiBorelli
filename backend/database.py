@@ -105,6 +105,13 @@ def init_db():
         tentativa_columns = {
             column["name"] for column in inspect(engine).get_columns("tentativas")
         }
+        if "n_acertos" not in tentativa_columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE tentativas "
+                    "ADD COLUMN n_acertos INTEGER NOT NULL DEFAULT 0"
+                )
+            )
         if "code" not in tentativa_columns:
             connection.execute(
                 text("ALTER TABLE tentativas ADD COLUMN code TEXT NOT NULL DEFAULT ''")

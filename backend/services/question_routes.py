@@ -85,13 +85,11 @@ async def run_blockly_logic(data: TentativaCreate, db: Session = Depends(get_db)
                 nome=nome,
                 id_questao=data.id_questao,
                 n_tentativas=1,
+                n_acertos=0,
                 code=data.code,
                 workspace_json=data.workspace_json,
             )
             db.add(tentativa)
-
-        db.commit()
-        db.refresh(tentativa)
 
         question = db.scalar(
             select(Questao).where(Questao.id_questao == data.id_questao)
@@ -169,6 +167,11 @@ async def run_blockly_logic(data: TentativaCreate, db: Session = Depends(get_db)
         else:
             mensagem = "O resultado do programa não corresponde à resposta esperada."
 
+        if correta:
+            tentativa.n_acertos += 1
+        db.commit()
+        db.refresh(tentativa)
+
         return {
             "status": "success",
             "message": mensagem,
@@ -177,6 +180,7 @@ async def run_blockly_logic(data: TentativaCreate, db: Session = Depends(get_db)
             "nome": tentativa.nome,
             "id_questao": tentativa.id_questao,
             "n_tentativas": tentativa.n_tentativas,
+            "n_acertos": tentativa.n_acertos,
             "received_code": data.code,
             "tentativa_id": tentativa.id,
             "output_lines": output_result["lines"] if output_result else None,
@@ -232,6 +236,7 @@ async def list_attempts(
             "nome": tentativa.nome,
             "id_questao": tentativa.id_questao,
             "n_tentativas": tentativa.n_tentativas,
+            "n_acertos": tentativa.n_acertos,
             "code": tentativa.code,
             "workspace_json": tentativa.workspace_json,
             "criado_em": tentativa.criado_em,

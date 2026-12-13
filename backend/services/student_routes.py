@@ -2,13 +2,65 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from services.auth_dependencies import require_professor
+from services.auth_dependencies import get_current_user, require_professor
 from database import get_db
-from models import Usuario
+from models import Tentativa, Usuario
 from schemas import UsuarioResponse, UsuarioUpdate
 from security import generate_hash
 
 router = APIRouter()
+
+
+def student_statistics(student: Usuario, db: Session) -> dict:
+    attempts = db.scalars(
+        select(Tentativa)
+        .where(Tentativa.nome == student.nome)
+        .order_by(Tentativa.id_questao)
+    ).all()
+    return {
+        "id_aluno": student.id,
+        "nome": student.nome,
+        "total_acertos": sum(attempt.n_acertos for attempt in attempts),
+        "tentativas": [
+            {
+                "id_questao": attempt.id_questao,
+                "n_acertos": attempt.n_acertos,
+                "n_tentativas": attempt.n_tentativas,
+            }
+            for attempt in attempts
+        ],
+    }
+
+
+@router.get("/usuarios/me/estatisticas")
+async def get_my_statistics(
+    db: Session = Depends(get_db),
+    current_user: Usuario = Depends(get_current_user),
+):
+    if current_user.tipo_usuario != "estudante":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Estatísticas disponíveis apenas para alunos.",
+        )
+    return student_statistics(current_user, db)
+
+
+@router.get("/usuarios/alunos/{id_aluno}/estatisticas")
+async def get_student_statistics(
+    id_aluno: int,
+    db: Session = Depends(get_db),
+    _: Usuario = Depends(require_professor),
+):
+    student = db.scalar(
+        select(Usuario).where(
+            Usuario.id == id_aluno,
+            Usuario.tipo_usuario == "estudante",
+        )
+    )
+    if student is None:
+        raise HTTPException(status_code=404, detail="Aluno não encontrado.")
+    return student_statistics(student, db)
+
 
 @router.get("/usuarios/alunos")
 async def list_students(

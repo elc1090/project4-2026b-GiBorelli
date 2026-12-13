@@ -15,6 +15,7 @@ class Tentativa(Base):
     nome: Mapped[str] = mapped_column(String, nullable=False, index=True)
     id_questao: Mapped[str] = mapped_column(String, nullable=False, index=True)
     n_tentativas: Mapped[int] = mapped_column(nullable=False, default=1)
+    n_acertos: Mapped[int] = mapped_column(nullable=False, default=0)
     code: Mapped[str] = mapped_column(Text, nullable=False, default="")
     workspace_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     criado_em: Mapped[datetime] = mapped_column(
